@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アニメ文字スタンプメーカー | APNG Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Dela+Gothic+One&family=RocknRoll+One&family=Yusei+Magic&family=Hachi+Maru+Pop&family=Potta+One&family=Reggae+One&family=Kaisei+Decol:wght@700&family=M+PLUS+Rounded+1c:wght@800&family=DotGothic16&family=Zen+Maru+Gothic:wght@900&family=Shippori+Antique+B1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --paper:#FFF7EE; --ink:#3F3229; --sub:#8A7A6D;
+  --green:#06C755; --green-d:#05A648;
+  --pink:#FF7BAC; --gold:#FFC53D;
+  --card:#FFFFFF; --line:#EADFD3;
+  --sticker-shadow:0 3px 0 rgba(63,50,41,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--paper);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-size:14px;line-height:1.55;padding-bottom:120px}
+header{padding:22px 16px 10px;text-align:center}
+header h1{font-family:"Mochiy Pop One";font-size:clamp(20px,5vw,30px);letter-spacing:.04em}
+header h1 .g{color:var(--green)} header h1 .p{color:var(--pink)}
+header p{color:var(--sub);font-size:12px;margin-top:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 12px}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:var(--sticker-shadow);padding:14px;margin:12px 0}
+.panel h2{font-family:"Mochiy Pop One";font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green)}
+.panel.pink h2::before{background:var(--pink)}
+.panel.gold h2::before{background:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0}
+label.f{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+select,input[type=number]{font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=color]{width:34px;height:30px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:2px}
+input[type=range]{accent-color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:700;padding:7px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer;box-shadow:var(--sticker-shadow);transition:transform .08s}
+.chip:active{transform:translateY(2px);box-shadow:none}
+.chip.on{background:var(--green);color:#fff}
+.chip.small{padding:5px 10px;font-size:12px}
+.btn{font:inherit;font-family:"Mochiy Pop One";font-size:14px;padding:10px 18px;border:2px solid var(--ink);border-radius:14px;cursor:pointer;box-shadow:var(--sticker-shadow);background:#fff;color:var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.green{background:var(--green);color:#fff}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{font-family:inherit;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--sticker-shadow);padding:8px;display:flex;flex-direction:column;gap:6px;position:relative}
+.card .no{position:absolute;top:-9px;left:-6px;background:var(--gold);border:2px solid var(--ink);border-radius:999px;font-family:"Mochiy Pop One";font-size:11px;padding:1px 8px;z-index:2}
+.card.main-sel{outline:3px solid var(--green);outline-offset:2px}
+.pv{width:100%;aspect-ratio:320/270;border-radius:10px;border:1.5px solid var(--line);
+  background:repeating-conic-gradient(#F1EAE0 0 25%,#FBF7F1 0 50%) 0 0/16px 16px;cursor:pointer}
+.pv canvas{width:100%;height:100%;display:block}
+.card textarea{font:inherit;font-weight:700;width:100%;border:2px solid var(--line);border-radius:8px;padding:5px 6px;resize:none;height:44px;font-size:12px}
+.card select{width:100%;font-size:12px;padding:5px}
+.card .mini{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.card .mini input[type=color]{width:28px;height:24px}
+.card .mini .del{border:none;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:2px}
+.card .mainbtn{font-size:10.5px;font-weight:700;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:3px 6px;cursor:pointer;color:var(--sub)}
+.card.main-sel .mainbtn{background:var(--green);border-color:var(--green);color:#fff}
+.card .sz{font-size:10px;color:var(--sub);text-align:right;min-height:13px}
+.card .sz.over{color:#E03131;font-weight:700}
+.addcard{border:2px dashed var(--sub);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:"Mochiy Pop One";color:var(--sub);cursor:pointer;min-height:160px;background:none;font-size:14px}
+.spec{font-size:12px;color:var(--sub);background:#FBF4EA;border-radius:10px;padding:8px 10px;margin-top:8px}
+.spec b{color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,247,238,.94);backdrop-filter:blur(6px);border-top:2px solid var(--ink);padding:10px 12px;z-index:10}
+.bar .in{max-width:1080px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .stat{flex:1;min-width:180px;font-size:12px;font-weight:700}
+.bar .stat .warn{color:#E03131}
+.bar .stat .ok{color:var(--green-d)}
+#progress{font-size:12px;color:var(--sub)}
+dialog{border:2px solid var(--ink);border-radius:18px;box-shadow:var(--sticker-shadow);padding:16px;max-width:420px;width:92%;font-family:inherit;color:var(--ink)}
+dialog::backdrop{background:rgba(63,50,41,.4)}
+dialog h3{font-family:"Mochiy Pop One";margin-bottom:8px}
+dialog ul{margin:8px 0 12px 18px;font-size:13px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.pv{cursor:default}}
+</style>
+</head>
+<body>
+<header>
+  <h1>アニメ<span class="g">文字</span>スタンプ<span class="p">メーカー</span></h1>
+  <p>LINEアニメーションスタンプ用APNGをブラウザだけで作成・ZIP書き出し</p>
+</header>
+
+<div class="wrap">
+
+<!-- ===== 全体設定 ===== -->
+<section class="panel">
+  <h2>全体設定</h2>
+  <div class="row">
+    <span style="font-weight:700;font-size:13px">セット個数:</span>
+    <div class="chips" id="countChips">
+      <button class="chip small" data-n="8">8個</button>
+      <button class="chip small" data-n="16">16個</button>
+      <button class="chip small" data-n="24">24個</button>
+    </div>
+    <span id="countNow" style="font-size:12px;color:var(--sub)"></span>
+  </div>
+  <div class="row">
+    <label class="f">フォント
+      <select id="fontSel"></select>
+    </label>
+    <label class="f">フチ色 <input type="color" id="outColor" value="#FFFFFF"></label>
+    <label class="f">フチ太さ <input type="range" id="outW" min="0" max="18" value="9" style="width:90px"><span id="outWv">9</span></label>
+    <label class="f"><input type="checkbox" id="gradOn" checked> グラデーション</label>
+    <label class="f"><input type="checkbox" id="shadowOn" checked> 影</label>
+  </div>
+  <div class="row">
+    <label class="f">フレーム数 <input type="range" id="frames" min="5" max="20" value="12" style="width:110px"><span id="framesV">12</span></label>
+    <label class="f">再生時間
+      <select id="dur"><option value="1">1秒</option><option value="2">2秒</option><option value="3">3秒</option><option value="4">4秒</option></select>
+    </label>
+    <label class="f">ループ <select id="loops"></select></label>
+    <label class="f">余白 <input type="range" id="margin" min="4" max="30" value="12" style="width:80px"><span id="marginV">12</span></label>
+  </div>
+  <div class="row">
+    <button class="btn ghost" id="paletteBtn">🎨 おまかせ配色（全体）</button>
+    <button class="btn ghost" id="saveBtn">💾 設定を書き出し</button>
+    <button class="btn ghost" id="loadBtn">📂 設定を読み込み</button>
+    <input type="file" id="loadFile" accept=".json" hidden>
+  </div>
+</section>
+
+<!-- ===== プリセット文言 ===== -->
+<section class="panel pink">
+  <h2>プリセット文言</h2>
+  <div class="row">
+    <label class="f">セット
+      <select id="phraseSel">
+        <option value="oshi">推し活・リアクション</option>
+        <option value="biz">ビジネス敬語</option>
+        <option value="daily">日常・あいさつ</option>
+      </select>
+    </label>
+    <button class="chip small" id="fillBtn">現在の個数に流し込む</button>
+    <button class="chip small" id="fillEmptyBtn">空欄だけ埋める</button>
+  </div>
+  <div class="spec">文言はカードごとに自由に編集できます。改行もそのまま反映されます。</div>
+</section>
+
+<!-- ===== スタンプ一覧 ===== -->
+<section class="panel gold">
+  <h2>スタンプ一覧 <span style="font-family:inherit;font-size:11px;font-weight:400;color:var(--sub)">プレビューはタップで再生/停止・★でmain画像に指定</span></h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- ===== 仕様メモ ===== -->
+<section class="panel">
+  <h2>LINE申請仕様（自動チェック済み）</h2>
+  <div class="spec">
+    スタンプ画像: <b>APNG 320×270px</b>・背景透過・各<b>300KB以下</b>・5〜20フレーム・再生1〜4秒×ループで<b>合計4秒以内</b><br>
+    main画像: <b>240×240px APNG（動く）</b>／ tab画像: <b>96×74px 静止PNG</b>（★指定のスタンプから自動生成）<br>
+    ZIPには main.png・tab.png・01.png〜 が入ります。そのままLINE Creators Marketにアップロードできます。
+  </div>
+</section>
+
+</div>
+
+<!-- ===== 下部バー ===== -->
+<div class="bar">
+  <div class="in">
+    <div class="stat" id="statLine"></div>
+    <span id="progress"></span>
+    <button class="btn pink" id="checkBtn">サイズ検証</button>
+    <button class="btn green" id="zipBtn">ZIP一括書き出し</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle">結果</h3>
+  <div id="dlgBody" style="font-size:13px;max-height:50vh;overflow:auto"></div>
+  <button class="btn ghost" onclick="dlg.close()">閉じる</button>
+</dialog>
+
+<script>
+"use strict";
+/* ================= 基本データ ================= */
+const FONTS=["Mochiy Pop One","Dela Gothic One","RocknRoll One","Yusei Magic","Hachi Maru Pop","Potta One","Reggae One","Kaisei Decol","M PLUS Rounded 1c","DotGothic16","Zen Maru Gothic","Shippori Antique B1"];
+const FONT_W={"Kaisei Decol":"700","M PLUS Rounded 1c":"800","Zen Maru Gothic":"900"};
+const PALETTE=[["#FF5D8F","#FFB03A"],["#FF8A3D","#FFD23F"],["#3DBE6C","#A6E22E"],["#3D8BFF","#6FE3FF"],["#9B5DE5","#F15BB5"],["#FF4D4D","#FF9E7D"],["#00B8A9","#7CF2C2"],["#F45B9C","#C86BFA"],["#F2B705","#F27405"],["#5D6BFF","#9BB0FF"],["#E8517E","#FFA6C1"],["#2FA84F","#8CD790"]];
+const ANIMS={pyon:"ぴょんぴょん",puru:"ぷるぷる",bain:"ばいーん!",fuwa:"ふわふわ",buru:"ぶるぶる",kira:"キラキラ",heart:"ハート",niji:"にじいろ"};
+const PHRASES={
+oshi:["フォロー","サンキュー","見たよ","ヨシ!","りょ","神","尊い","無理","泣いた","かわいい","最高","助かる","えらい","すこ","それな","わかる","待って","優勝","語彙力","沼","推せる","天才","拍手","祝!"],
+biz:["了解です","承知\nしました","ありがとう\nございます","お疲れ様です","よろしく\nお願いします","確認します","助かります","すみません","大丈夫です","お願いします","少々\nお待ちを","感謝","完了しました","対応中です","出社しました","退勤します","会議中","移動中","遅れます","到着しました","検討します","承知です","問題ないです","がんばります"],
+daily:["おはよう","おやすみ","ただいま","おかえり","ごはん!","いまどこ?","むかってる","OK","まって","ありがと","ごめん","うん","やだ","ねむい","おなか\nすいた","たのしみ","いいね","なるほど","まじで","うける","がんば","だいすき","また明日","おつかれ"]};
+
+/* ================= 状態 ================= */
+const S={font:FONTS[0],outColor:"#FFFFFF",outW:9,grad:true,shadow:true,
+  frames:12,dur:1,loops:4,margin:12,mainIdx:0,stamps:[]};
+let pidx=0;
+function newStamp(text){
+  const c=PALETTE[pidx++%PALETTE.length];
+  const keys=Object.keys(ANIMS);
+  return {text:text||"",anim:keys[(pidx-1)%keys.length],c1:c[0],c2:c[1],playing:true};
+}
+for(let i=0;i<8;i++)S.stamps.push(newStamp(PHRASES.oshi[i]));
+
+/* ================= APNGエンコーダ（内蔵） ================= */
+const CRC_T=(()=>{const t=new Int32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c;}return t;})();
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0;}
+function chunk(type,data){
+  const o=new Uint8Array(12+data.length),dv=new DataView(o.buffer);
+  dv.setUint32(0,data.length);
+  for(let i=0;i<4;i++)o[4+i]=type.charCodeAt(i);
+  o.set(data,8);
+  dv.setUint32(8+data.length,crc32(o.subarray(4,8+data.length)));
+  return o;
+}
+function parsePNG(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  let p=8,ihdr=null;const idat=[];
+  while(p<u8.length){
+    const len=dv.getUint32(p);
+    const t=String.fromCharCode(u8[p+4],u8[p+5],u8[p+6],u8[p+7]);
+    if(t==="IHDR")ihdr=u8.slice(p+8,p+8+len);
+    else if(t==="IDAT")idat.push(u8.slice(p+8,p+8+len));
+    p+=12+len;
+  }
+  return{ihdr,idat};
+}
+function buildAPNG(pngs,delayMs,loops){
+  const first=parsePNG(pngs[0]);
+  const idv=new DataView(first.ihdr.buffer,first.ihdr.byteOffset);
+  const W=idv.getUint32(0),H=idv.getUint32(4);
+  const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",first.ihdr)];
+  const ac=new Uint8Array(8);new DataView(ac.buffer).setUint32(0,pngs.length);new DataView(ac.buffer).setUint32(4,loops);
+  parts.push(chunk("acTL",ac));
+  let seq=0;
+  pngs.forEach((png,i)=>{
+    const pr=i===0?first:parsePNG(png);
+    const fc=new Uint8Array(26),fdv=new DataView(fc.buffer);
+    fdv.setUint32(0,seq++);fdv.setUint32(4,W);fdv.setUint32(8,H);
+    fdv.setUint32(12,0);fdv.setUint32(16,0);
+    fdv.setUint16(20,Math.round(delayMs));fdv.setUint16(22,1000);
+    fc[24]=1;fc[25]=0; /* dispose=background, blend=source */
+    parts.push(chunk("fcTL",fc));
+    if(i===0){pr.idat.forEach(d=>parts.push(chunk("IDAT",d)));}
+    else{
+      const tot=pr.idat.reduce((s,d)=>s+d.length,0);
+      const fd=new Uint8Array(4+tot);new DataView(fd.buffer).setUint32(0,seq++);
+      let o=4;pr.idat.forEach(d=>{fd.set(d,o);o+=d.length;});
+      parts.push(chunk("fdAT",fd));
+    }
+  });
+  parts.push(chunk("IEND",new Uint8Array(0)));
+  const total=parts.reduce((s,p)=>s+p.length,0);
+  const out=new Uint8Array(total);let o=0;
+  parts.forEach(p=>{out.set(p,o);o+=p.length;});
+  return out;
+}
+function canvasPNG(cv){return new Promise((res,rej)=>cv.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a))):rej(new Error("toBlob失敗")),"image/png"));}
+
+/* ================= 描画 ================= */
+function fontStr(size){return `${FONT_W[S.font]||"400"} ${size}px "${S.font}"`;}
+function fitSize(ctx,lines,boxW,boxH){
+  let lo=6,hi=320;
+  while(hi-lo>0.5){
+    const m=(lo+hi)/2;ctx.font=fontStr(m);
+    const w=Math.max(...lines.map(l=>ctx.measureText(l||" ").width));
+    if(w<=boxW&&lines.length*m*1.08<=boxH)lo=m;else hi=m;
+  }
+  return lo;
+}
+function rnd(seed){let x=seed*9301+49297;x=(x*233280+1)%233280;return x/233280;}
+function easeOutBack(t){const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);}
+function starPath(ctx,x,y,r){ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.38:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();}
+function heartPath(ctx,x,y,r){ctx.beginPath();ctx.moveTo(x,y+r*.85);
+  ctx.bezierCurveTo(x+r*1.15,y+r*.1,x+r*.7,y-r*.8,x,y-r*.25);
+  ctx.bezierCurveTo(x-r*.7,y-r*.8,x-r*1.15,y+r*.1,x,y+r*.85);ctx.closePath();}
+
+function drawStamp(ctx,W,H,st,t,animate){
+  ctx.clearRect(0,0,W,H);
+  const k=W/320;                       /* 基準320比のスケール */
+  const lines=(st.text||"？").split("\n").map(l=>l||" ");
+  const outW=S.outW*k, mg=S.margin*k+outW+ (animate?W*0.05:0);
+  const size=fitSize(ctx,lines,W-mg*2,H-mg*2);
+  const anim=animate?st.anim:"none";
+  const lh=size*1.08,totalH=lines.length*lh;
+  ctx.save();
+  ctx.translate(W/2,H/2);
+  /* 全体トランスフォーム系 */
+  if(anim==="puru")ctx.rotate(Math.sin(t*Math.PI*4)*0.055);
+  else if(anim==="fuwa")ctx.translate(0,Math.sin(t*Math.PI*2)*H*0.035);
+  else if(anim==="bain"){const p=t<0.3?easeOutBack(t/0.3):1;const s=0.55+0.45*p;ctx.scale(s,s);}
+  else if(anim==="buru"){const fi=Math.floor(t*S.frames);ctx.translate((rnd(fi*3+1)-.5)*W*.03,(rnd(fi*7+2)-.5)*W*.03);}
+  else if(anim==="heart"){const s=1+Math.sin(t*Math.PI*2)*0.03;ctx.scale(s,s);}
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineJoin="round";ctx.miterLimit=2;ctx.font=fontStr(size);
+  const drawLine=(txt,x,y,li)=>{
+    ctx.lineWidth=outW*2;ctx.strokeStyle=S.outColor;
+    if(S.shadow){ctx.shadowColor="rgba(40,25,15,.28)";ctx.shadowOffsetY=size*.055;ctx.shadowBlur=size*.05;}
+    if(outW>0)ctx.strokeText(txt,x,y);
+    ctx.shadowColor="transparent";ctx.shadowOffsetY=0;ctx.shadowBlur=0;
+    let fill;
+    if(anim==="niji")fill=`hsl(${(t*360+li*45)%360} 88% 55%)`;
+    else if(S.grad){const g=ctx.createLinearGradient(0,y-size*.55,0,y+size*.55);g.addColorStop(0,st.c1);g.addColorStop(1,st.c2);fill=g;}
+    else fill=st.c1;
+    ctx.fillStyle=fill;ctx.fillText(txt,x,y);
+  };
+  lines.forEach((line,li)=>{
+    const y=-totalH/2+lh*(li+0.55);
+    if(anim==="pyon"){
+      const chars=[...line];
+      const widths=chars.map(c=>ctx.measureText(c).width);
+      const lw=widths.reduce((a,b)=>a+b,0);
+      let x=-lw/2,gi=lines.slice(0,li).reduce((a,l)=>a+[...l].length,0);
+      chars.forEach((c,i)=>{
+        const dy=-Math.max(0,Math.sin(t*Math.PI*2-(gi+i)*0.7))*size*0.2;
+        drawLine(c,x+widths[i]/2,y+dy,li);
+        x+=widths[i];
+      });
+    }else drawLine(line,0,y,li);
+  });
+  ctx.restore();
+  /* パーティクル */
+  if(anim==="kira"){
+    const pos=[[.14,.16],[.86,.2],[.1,.72],[.9,.78],[.5,.08],[.5,.93]];
+    pos.forEach((p,i)=>{
+      const ph=t*Math.PI*4+i*1.5,a=.35+.65*(0.5+0.5*Math.sin(ph));
+      ctx.save();ctx.globalAlpha=a;ctx.translate(p[0]*W,p[1]*H);ctx.rotate(Math.sin(ph)*.4);
+      const r=(8+4*Math.sin(ph))*k;
+      starPath(ctx,0,0,r);ctx.fillStyle="#FFD93B";ctx.fill();
+      ctx.lineWidth=2*k;ctx.strokeStyle="#FFF6D8";ctx.stroke();ctx.restore();
+    });
+  }else if(anim==="heart"){
+    for(let i=0;i<5;i++){
+      const bx=(.1+.8*rnd(i*13+5))*W;
+      const cyc=(t+rnd(i*31+9))%1;
+      const by=H*(1-cyc*1.15);
+      const a=cyc<.85?1:1-(cyc-.85)/.15;
+      ctx.save();ctx.globalAlpha=a*.9;
+      heartPath(ctx,bx,by,(7+5*rnd(i*7+3))*k);
+      ctx.fillStyle=i%2?"#FF6FA5":"#FF9EC4";ctx.fill();
+      ctx.lineWidth=2*k;ctx.strokeStyle="#FFFFFF";ctx.stroke();ctx.restore();
+    }
+  }
+}
+
+/* ================= 書き出し ================= */
+async function renderAPNG(st,W,H){
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const ctx=cv.getContext("2d");
+  const pngs=[];
+  for(let f=0;f<S.frames;f++){
+    drawStamp(ctx,W,H,st,f/S.frames,true);
+    pngs.push(await canvasPNG(cv));
+  }
+  return buildAPNG(pngs,S.dur*1000/S.frames,S.loops);
+}
+async function renderTab(st){
+  const cv=document.createElement("canvas");cv.width=96;cv.height=74;
+  /* 320×270で静止描画→縮小 */
+  const base=document.createElement("canvas");base.width=320;base.height=270;
+  drawStamp(base.getContext("2d"),320,270,st,0,false);
+  const ctx=cv.getContext("2d");
+  ctx.imageSmoothingQuality="high";
+  const sc=Math.min(96/320,74/270);
+  ctx.drawImage(base,(96-320*sc)/2,(74-270*sc)/2,320*sc,270*sc);
+  return canvasPNG(cv);
+}
+const kb=n=>(n/1024).toFixed(1)+"KB";
+
+async function ensureFonts(){
+  await Promise.all(FONTS.map(f=>document.fonts.load(`${FONT_W[f]||"400"} 32px "${f}"`,"あ愛A!")));
+  await document.fonts.ready;
+}
+
+/* ================= UI 構築 ================= */
+const $=id=>document.getElementById(id);
+const grid=$("grid"),dlg=$("dlg");
+
+FONTS.forEach(f=>{const o=document.createElement("option");o.value=f;o.textContent=f;o.style.fontFamily=`"${f}"`;$("fontSel").append(o);});
+
+function refreshLoops(){
+  const max=Math.floor(4/S.dur),sel=$("loops");sel.innerHTML="";
+  for(let i=1;i<=max;i++){const o=document.createElement("option");o.value=i;o.textContent=i+"回";sel.append(o);}
+  S.loops=Math.min(S.loops,max);sel.value=S.loops;
+}
+refreshLoops();
+
+function bindGlobal(){
+  $("fontSel").onchange=e=>{S.font=e.target.value;};
+  $("outColor").oninput=e=>S.outColor=e.target.value;
+  $("outW").oninput=e=>{S.outW=+e.target.value;$("outWv").textContent=e.target.value;};
+  $("gradOn").onchange=e=>S.grad=e.target.checked;
+  $("shadowOn").onchange=e=>S.shadow=e.target.checked;
+  $("frames").oninput=e=>{S.frames=+e.target.value;$("framesV").textContent=e.target.value;};
+  $("dur").onchange=e=>{S.dur=+e.target.value;refreshLoops();};
+  $("loops").onchange=e=>S.loops=+e.target.value;
+  $("margin").oninput=e=>{S.margin=+e.target.value;$("marginV").textContent=e.target.value;};
+}
+bindGlobal();
+
+function setCount(n){
+  while(S.stamps.length<n)S.stamps.push(newStamp(""));
+  if(S.stamps.length>n)S.stamps.length=n;
+  if(S.mainIdx>=n)S.mainIdx=0;
+  buildGrid();
+}
+$("countChips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>setCount(+b.dataset.n));
+
+$("fillBtn").onclick=()=>{
+  const ph=PHRASES[$("phraseSel").value];
+  S.stamps.forEach((s,i)=>s.text=ph[i%ph.length]);
+  buildGrid();
+};
+$("fillEmptyBtn").onclick=()=>{
+  const ph=PHRASES[$("phraseSel").value];let j=0;
+  S.stamps.forEach(s=>{if(!s.text.trim())s.text=ph[j++%ph.length];});
+  buildGrid();
+};
+$("paletteBtn").onclick=()=>{
+  const off=Math.floor(Math.random()*PALETTE.length);
+  S.stamps.forEach((s,i)=>{const c=PALETTE[(i+off)%PALETTE.length];s.c1=c[0];s.c2=c[1];});
+  buildGrid();
+};
+
+/* 保存/読込 */
+$("saveBtn").onclick=()=>{
+  const data=JSON.stringify({S:{...S,stamps:S.stamps.map(({playing,...r})=>r)}},null,1);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  a.download="stamp_settings.json";a.click();
+};
+$("loadBtn").onclick=()=>$("loadFile").click();
+$("loadFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    Object.assign(S,j.S);S.stamps=j.S.stamps.map(s=>({...s,playing:true}));
+    $("fontSel").value=S.font;$("outColor").value=S.outColor;
+    $("outW").value=S.outW;$("outWv").textContent=S.outW;
+    $("gradOn").checked=S.grad;$("shadowOn").checked=S.shadow;
+    $("frames").value=S.frames;$("framesV").textContent=S.frames;
+    $("dur").value=S.dur;refreshLoops();$("loops").value=S.loops;
+    $("margin").value=S.margin;$("marginV").textContent=S.margin;
+    buildGrid();
+  }catch(err){alert("読み込みに失敗しました: "+err.message);}
+  e.target.value="";
+};
+
+function buildGrid(){
+  grid.innerHTML="";
+  S.stamps.forEach((st,i)=>{
+    const card=document.createElement("div");
+    card.className="card"+(i===S.mainIdx?" main-sel":"");
+    card.innerHTML=`<span class="no">${String(i+1).padStart(2,"0")}</span>
+      <div class="pv"><canvas width="320" height="270"></canvas></div>
+      <textarea placeholder="文言を入力">${st.text}</textarea>
+      <select class="animSel">${Object.entries(ANIMS).map(([k,v])=>`<option value="${k}"${k===st.anim?" selected":""}>${v}</option>`).join("")}</select>
+      <div class="mini">
+        <span style="display:flex;gap:4px"><input type="color" class="c1" value="${st.c1}"><input type="color" class="c2" value="${st.c2}"></span>
+        <button class="mainbtn">${i===S.mainIdx?"★ main":"☆ main"}</button>
+        <button class="del" title="削除">✕</button>
+      </div>
+      <div class="sz"></div>`;
+    const cv=card.querySelector("canvas");
+    st._ctx=cv.getContext("2d");st._card=card;
+    card.querySelector(".pv").onclick=()=>{st.playing=!st.playing;};
+    card.querySelector("textarea").oninput=e=>st.text=e.target.value;
+    card.querySelector(".animSel").onchange=e=>st.anim=e.target.value;
+    card.querySelector(".c1").oninput=e=>st.c1=e.target.value;
+    card.querySelector(".c2").oninput=e=>st.c2=e.target.value;
+    card.querySelector(".mainbtn").onclick=()=>{S.mainIdx=i;buildGrid();};
+    card.querySelector(".del").onclick=()=>{
+      if(S.stamps.length<=1)return;
+      S.stamps.splice(i,1);
+      if(S.mainIdx>=S.stamps.length)S.mainIdx=0;
+      buildGrid();
+    };
+    grid.append(card);
+  });
+  const add=document.createElement("button");
+  add.className="addcard";add.textContent="＋ 追加";
+  add.onclick=()=>{if(S.stamps.length<24){S.stamps.push(newStamp(""));buildGrid();}else alert("最大24個までです");};
+  grid.append(add);
+  updateStat();
+}
+
+function updateStat(){
+  const n=S.stamps.length,okN=[8,16,24].includes(n);
+  $("countNow").textContent=`現在 ${n}個`;
+  $("countChips").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));
+  $("statLine").innerHTML=
+    `<span class="${okN?"ok":"warn"}">${n}個${okN?" ✓":" ⚠ 申請は8/16/24個"}</span>`+
+    ` ｜ ${S.frames}fr × ${S.dur}秒 × ${S.loops}ループ = <span class="${S.dur*S.loops<=4?"ok":"warn"}">${S.dur*S.loops}秒</span>`+
+    ` ｜ main: ${String(S.mainIdx+1).padStart(2,"0")}`;
+}
+setInterval(updateStat,800);
+
+/* ================= プレビューループ ================= */
+let last=0;
+function loop(ts){
+  if(ts-last>66){
+    last=ts;
+    const t=(ts/1000%S.dur)/S.dur;
+    S.stamps.forEach(st=>{
+      if(st._ctx&&st.playing)drawStamp(st._ctx,320,270,st,t,true);
+      else if(st._ctx&&!st._drawn){drawStamp(st._ctx,320,270,st,0,false);st._drawn=true;}
+      if(st.playing)st._drawn=false;
+    });
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ================= 検証・ZIP ================= */
+const prog=$("progress");
+async function exportAll(dryRun){
+  await ensureFonts();
+  const results=[];
+  for(let i=0;i<S.stamps.length;i++){
+    prog.textContent=`生成中 ${i+1}/${S.stamps.length}…`;
+    const data=await renderAPNG(S.stamps[i],320,270);
+    results.push({name:String(i+1).padStart(2,"0")+".png",data});
+    await new Promise(r=>setTimeout(r,0));
+  }
+  prog.textContent="main/tab 生成中…";
+  const mainSt=S.stamps[S.mainIdx];
+  const mainData=await renderAPNG(mainSt,240,240);
+  const tabData=await renderTab(mainSt);
+  prog.textContent="";
+  return {results,mainData,tabData};
+}
+function report(r){
+  const rows=r.results.map(x=>{
+    const over=x.data.length>300*1024;
+    return `<li>${x.name} … <b style="color:${over?"#E03131":"inherit"}">${kb(x.data.length)}</b>${over?" ⚠300KB超":""}</li>`;
+  }).join("");
+  const mOver=r.mainData.length>300*1024;
+  const anyOver=mOver||r.results.some(x=>x.data.length>300*1024);
+  $("dlgBody").innerHTML=`<ul>${rows}
+    <li>main.png … <b style="color:${mOver?"#E03131":"inherit"}">${kb(r.mainData.length)}</b>${mOver?" ⚠":""}</li>
+    <li>tab.png … <b>${kb(r.tabData.length)}</b></li></ul>`+
+    (anyOver?`<p style="color:#E03131;font-weight:700">⚠ 300KBを超えるファイルがあります。フレーム数を減らす／フチ・影を軽くすると小さくなります。</p>`:`<p style="color:var(--green-d);font-weight:700">✓ すべて300KB以内です</p>`);
+  dlg.showModal();
+}
+$("checkBtn").onclick=async()=>{
+  $("dlgTitle").textContent="サイズ検証";
+  try{report(await exportAll(true));}catch(e){alert("エラー: "+e.message);prog.textContent="";}
+};
+$("zipBtn").onclick=async()=>{
+  try{
+    const r=await exportAll(false);
+    prog.textContent="ZIP作成中…";
+    const zip=new JSZip();
+    zip.file("main.png",r.mainData);
+    zip.file("tab.png",r.tabData);
+    r.results.forEach(x=>zip.file(x.name,x.data));
+    const blob=await zip.generateAsync({type:"blob"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="line_animation_stamps.zip";a.click();
+    prog.textContent="";
+    $("dlgTitle").textContent="書き出し完了";
+    report(r);
+  }catch(e){alert("エラー: "+e.message);prog.textContent="";}
+};
+
+/* ================= 起動 ================= */
+buildGrid();
+ensureFonts().then(()=>{S.stamps.forEach(st=>st._drawn=false);});
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
