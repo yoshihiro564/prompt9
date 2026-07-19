@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -218,7 +218,7 @@ function parsePNG(u8){
   }
   return{ihdr,idat};
 }
-function buildAPNG(pngs,delayMs,loops){
+function buildAPNG(pngs,dNum,dDen,loops){
   const first=parsePNG(pngs[0]);
   const idv=new DataView(first.ihdr.buffer,first.ihdr.byteOffset);
   const W=idv.getUint32(0),H=idv.getUint32(4);
@@ -231,7 +231,7 @@ function buildAPNG(pngs,delayMs,loops){
     const fc=new Uint8Array(26),fdv=new DataView(fc.buffer);
     fdv.setUint32(0,seq++);fdv.setUint32(4,W);fdv.setUint32(8,H);
     fdv.setUint32(12,0);fdv.setUint32(16,0);
-    fdv.setUint16(20,Math.round(delayMs));fdv.setUint16(22,1000);
+    fdv.setUint16(20,dNum);fdv.setUint16(22,dDen); /* 1コマ = dNum/dDen 秒 → 合計が正確に再生秒数×1になる */
     fc[24]=1;fc[25]=0; /* dispose=background, blend=source */
     parts.push(chunk("fcTL",fc));
     if(i===0){pr.idat.forEach(d=>parts.push(chunk("IDAT",d)));}
@@ -345,7 +345,7 @@ async function renderAPNG(st,W,H){
     drawStamp(ctx,W,H,st,f/S.frames,true);
     pngs.push(await canvasPNG(cv));
   }
-  return buildAPNG(pngs,S.dur*1000/S.frames,S.loops);
+  return buildAPNG(pngs,S.dur,S.frames,S.loops);
 }
 async function renderTab(st){
   const cv=document.createElement("canvas");cv.width=96;cv.height=74;
